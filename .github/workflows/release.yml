@@ -106,7 +106,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Cargo.toml Cargo.lock
-          git commit -m "Release ${TAG}"
+          git commit -m "chore(release): ${TAG}"
           git tag -a "${TAG}" -m "Release ${TAG}"
           # ブランチとタグを 1 回で送る。--atomic で、ブランチが先に進んでいて片方だけが通ることを防ぐ
           git push --atomic origin "HEAD:refs/heads/${DEFAULT_BRANCH}" "refs/tags/${TAG}"
@@ -134,10 +134,10 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
           - os: macos-latest
             target: aarch64-apple-darwin
-          - os: macos-latest
-            target: x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v7
         with:
@@ -155,15 +155,19 @@ jobs:
       - name: Add the Rust target
         run: rustup target add ${{ matrix.target }}
 
+      - name: Install musl-tools
+        if: endsWith(matrix.target, '-linux-musl')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
+
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
 
-      # 添付の名前は <bin>-<target>.tar.gz。中身はバイナリだけを最上位に置く
+      # 添付の名前は <bin>-<version>-<target>.tar.gz。中身はバイナリだけを最上位に置く
       - name: Package
         id: package
         env:
           TARGET: ${{ matrix.target }}
-          TAR_GZ: ${{ env.BINARY_NAME }}-${{ matrix.target }}.tar.gz
+          TAR_GZ: ${{ env.BINARY_NAME }}-${{ needs.prepare-release.outputs.version }}-${{ matrix.target }}.tar.gz
         run: |
           set -euo pipefail
           tar -czf "${TAR_GZ}" -C "target/${TARGET}/release" "${BINARY_NAME}"
@@ -193,27 +197,28 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: release
-          pattern: ${{ env.BINARY_NAME }}-*
+          pattern: ${{ env.BINARY_NAME }}-${{ needs.prepare-release.outputs.version }}-*
           merge-multiple: true
           skip-decompress: true
 
       - name: Write SHA256SUMS
         id: files
         env:
+          VERSION: ${{ needs.prepare-release.outputs.version }}
           EXPECTED: ${{ needs.build.outputs.assets }}
         run: |
           set -euo pipefail
           cd release
-          # 添付は build の target ごとに 1 つ: <bin>-<target>.tar.gz か Windows の <bin>-<target>.zip の、空でない
+          # 添付は build の target ごとに 1 つ: <bin>-<version>-<target>.tar.gz か Windows の <bin>-<version>-<target>.zip の、空でない
           # 通常のファイル。展開された .exe・ディレクトリ・隠しファイルが混ざったり数が合わなかったりしたら、
           # Release を作る前に止める
           shopt -s nullglob dotglob
           files=(*)
           for f in "${files[@]}"; do
             case "${f}" in
-              "${BINARY_NAME}"-*-windows-*.zip | "${BINARY_NAME}"-*.tar.gz) ;;
+              "${BINARY_NAME}-${VERSION}"-*-windows-*.zip | "${BINARY_NAME}-${VERSION}"-*.tar.gz) ;;
               *)
-                echo "::error::Unexpected entry in release/: ${f} (expected ${BINARY_NAME}-<target>.tar.gz or .zip)"
+                echo "::error::Unexpected entry in release/: ${f} (expected ${BINARY_NAME}-${VERSION}-<target>.tar.gz or .zip)"
                 exit 1
                 ;;
             esac
@@ -226,8 +231,8 @@ jobs:
             echo "::error::release/ has ${#files[@]} assets, expected ${EXPECTED} (one per build target)"
             exit 1
           fi
-          sha256sum -- "${files[@]}" > SHA256SUMS
-          cat SHA256SUMS
+          sha256sum -- "${files[@]}" > "SHA256SUMS-${VERSION}.txt"
+          sha256sum --check "SHA256SUMS-${VERSION}.txt"
           echo "assets=$(printf '%s ' *)" >> "$GITHUB_OUTPUT"
 
       # タイトルはタグ名だけ。本文は導入の手順で、変更点は generate_release_notes が後ろに足す
@@ -241,11 +246,13 @@ jobs:
 
             ### Download
 
-            Download `${{ env.BINARY_NAME }}-<target>.tar.gz` for your platform (Linux x86_64, macOS Apple Silicon or Intel) from the assets below, extract it and put `${{ env.BINARY_NAME }}` on your `PATH`. `SHA256SUMS` lists the checksums of all assets.
+            On Linux, choose `-linux-gnu` for glibc or `-linux-musl` for musl. macOS builds require Apple Silicon.
+
+            Download `${{ env.BINARY_NAME }}-${{ needs.prepare-release.outputs.version }}-<target>.tar.gz` for your platform from the assets below, extract it and put `${{ env.BINARY_NAME }}` on your `PATH`. `SHA256SUMS-${{ needs.prepare-release.outputs.version }}.txt` lists the checksums of all assets.
 
             ```bash
-            curl -fLO https://github.com/${{ github.repository }}/releases/download/${{ needs.prepare-release.outputs.tag }}/${{ env.BINARY_NAME }}-aarch64-apple-darwin.tar.gz
-            tar -xzf ${{ env.BINARY_NAME }}-aarch64-apple-darwin.tar.gz
+            curl -fLO https://github.com/${{ github.repository }}/releases/download/${{ needs.prepare-release.outputs.tag }}/${{ env.BINARY_NAME }}-${{ needs.prepare-release.outputs.version }}-aarch64-apple-darwin.tar.gz
+            tar -xzf ${{ env.BINARY_NAME }}-${{ needs.prepare-release.outputs.version }}-aarch64-apple-darwin.tar.gz
             ```
           generate_release_notes: true
           files: release/*

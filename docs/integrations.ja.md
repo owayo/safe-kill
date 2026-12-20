@@ -30,9 +30,9 @@ Claude Code はツール呼び出しを JSON にして stdin でフックへ渡�
 
 このリポジトリを clone してあれば、`make install-hooks` がこのフックを 1 行にまとめたものと、残りの設定手順を表示します。
 
-### 2. CLAUDE.md への記載
+### 2. AGENTS.md への記載
 
-`CLAUDE.md` に追加:
+次のルールをプロジェクトの `AGENTS.md` に追加し、作業開始時に Claude Code にこのファイルを読むよう指示します。
 
 ```markdown
 ## プロセス管理ルール

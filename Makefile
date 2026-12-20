@@ -101,7 +101,7 @@ install-hooks: ## Show how to set up the Claude Code hook that redirects kill to
 	@echo '   {"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"if jq -r '"'"'.tool_input.command // empty'"'"' | grep -qE '"'"'(^|[;&|])[[:space:]]*(kill|pkill|killall)[[:space:]]'"'"'; then echo '"'"'🚫 Use safe-kill instead: safe-kill <PID> or safe-kill --name <exact-name>. Use -s <signal> for signal.'"'"' >&2; exit 2; fi"}]}]}}'
 	@echo "   (Claude Code passes the tool call as JSON on stdin; the hook needs jq)"
 	@echo ""
-	@echo "2. Add process management rules to CLAUDE.md (see docs/integrations.md)"
+	@echo "2. Add process management rules to AGENTS.md (see docs/integrations.md)"
 	@echo ""
 	@echo "3. Allow safe-kill without a permission prompt: add \"Bash(safe-kill *)\" to permissions.allow"
 	@echo "   in .claude/settings.json (or add the rule from /permissions inside Claude Code)"

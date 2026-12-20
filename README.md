@@ -62,13 +62,13 @@ cargo install --git https://github.com/owayo/safe-kill --locked
 
 ### From GitHub Releases
 
-Download the archive for your platform from [Releases](https://github.com/owayo/safe-kill/releases/latest), extract it, and put `safe-kill` on your `PATH`. Each release also includes `SHA256SUMS` for checking the downloads.
+Download the archive for your platform from [Releases](https://github.com/owayo/safe-kill/releases/latest), extract it, and put `safe-kill` on your `PATH`. Each release also includes `SHA256SUMS-<version>.txt` for checking the downloads.
 
 | Platform | Archive |
 |---|---|
-| Linux (x86_64) | `safe-kill-x86_64-unknown-linux-gnu.tar.gz` |
-| macOS (Intel) | `safe-kill-x86_64-apple-darwin.tar.gz` |
-| macOS (Apple Silicon) | `safe-kill-aarch64-apple-darwin.tar.gz` |
+| Linux (x86_64, GNU) | `safe-kill-<version>-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux (x86_64, musl) | `safe-kill-<version>-x86_64-unknown-linux-musl.tar.gz` |
+| macOS (Apple Silicon) | `safe-kill-<version>-aarch64-apple-darwin.tar.gz` |
 
 On macOS, if you downloaded the archive with a browser, remove the quarantine attribute before running it: `xattr -d com.apple.quarantine safe-kill`.
 
@@ -193,7 +193,7 @@ User-defined `[denylist]` entries are added to the built-in protection of system
 
 ## Claude Code Integration
 
-Add a `PreToolUse` hook to `.claude/settings.json` that blocks `kill` / `pkill` / `killall` and tells Claude to use `safe-kill` instead, then add process management rules to your `CLAUDE.md`. The hook reads the tool call that Claude Code passes as JSON on stdin, so it needs [jq](https://jqlang.org/). The hook, the rules to paste, and an optional permission rule: [docs/integrations.md](docs/integrations.md)
+Add a `PreToolUse` hook to `.claude/settings.json` that blocks `kill` / `pkill` / `killall` and tells Claude to use `safe-kill` instead, then add process management rules to your `AGENTS.md`. The hook reads the tool call that Claude Code passes as JSON on stdin, so it needs [jq](https://jqlang.org/). The hook, the rules to paste, and an optional permission rule: [docs/integrations.md](docs/integrations.md)
 
 ## Development
 

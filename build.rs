@@ -49,7 +49,7 @@ mod libproc {
                 "#include <libproc.h>\n#include <sys/proc_info.h>\n",
             )
             // レイアウトはビルド対象のアーキテクチャで計算させる
-            // (arm64 のホストで x86_64-apple-darwin を作るときに arm64 の形で生成しない)
+            // (クロスビルド時はホスト側のアーキテクチャを使わない)
             .clang_arg(format!("--target={clang_target}"))
             .clang_arg("-isysroot")
             .clang_arg(&sdk)

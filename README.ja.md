@@ -62,13 +62,13 @@ cargo install --git https://github.com/owayo/safe-kill --locked
 
 ### GitHub Releases から
 
-[Releases](https://github.com/owayo/safe-kill/releases/latest) から自分の環境のアーカイブを取得して展開し、`safe-kill` を `PATH` の通った場所に置きます。各リリースには、取得したファイルを確かめるための `SHA256SUMS` も添付しています。
+[Releases](https://github.com/owayo/safe-kill/releases/latest) から自分の環境のアーカイブを取得して展開し、`safe-kill` を `PATH` の通った場所に置きます。各リリースには、取得したファイルを確かめるための `SHA256SUMS-<版>.txt` も添付しています。
 
 | プラットフォーム | ファイル |
 |---|---|
-| Linux (x86_64) | `safe-kill-x86_64-unknown-linux-gnu.tar.gz` |
-| macOS (Intel) | `safe-kill-x86_64-apple-darwin.tar.gz` |
-| macOS (Apple Silicon) | `safe-kill-aarch64-apple-darwin.tar.gz` |
+| Linux (x86_64, GNU) | `safe-kill-<版>-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux (x86_64, musl) | `safe-kill-<版>-x86_64-unknown-linux-musl.tar.gz` |
+| macOS (Apple Silicon) | `safe-kill-<版>-aarch64-apple-darwin.tar.gz` |
 
 macOS でブラウザから取得した場合は、実行の前に隔離属性を外します: `xattr -d com.apple.quarantine safe-kill`。
 
@@ -192,7 +192,7 @@ ports = ["1420", "3000-3010", "5173", "8080"]
 
 ## Claude Code との連携
 
-`.claude/settings.json` に `PreToolUse` フックを追加して `kill` / `pkill` / `killall` を止め、代わりに `safe-kill` を使うよう Claude に伝えます。あわせて `CLAUDE.md` にプロセス管理のルールを書いておきます。フックは Claude Code が stdin に JSON で渡すツール呼び出しを読むので、[jq](https://jqlang.org/) が必要です。貼り付けるフックとルール、任意の権限ルールは [docs/integrations.ja.md](docs/integrations.ja.md) にあります。
+`.claude/settings.json` に `PreToolUse` フックを追加して `kill` / `pkill` / `killall` を止め、代わりに `safe-kill` を使うよう Claude に伝えます。あわせて `AGENTS.md` にプロセス管理のルールを書いておきます。フックは Claude Code が stdin に JSON で渡すツール呼び出しを読むので、[jq](https://jqlang.org/) が必要です。貼り付けるフックとルール、任意の権限ルールは [docs/integrations.ja.md](docs/integrations.ja.md) にあります。
 
 ## 開発
 

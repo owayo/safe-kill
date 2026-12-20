@@ -98,7 +98,7 @@ macOS のポート→PID 解決は netstat2 を使わず、libproc を直接呼�
 
 ## Versioning
 
-YY.M.COUNTER 形式（例: 26.1.105。採番は JST）。リリースは GitHub Actions の workflow_dispatch で実行（Actions → Release → Run workflow。まず dry_run で次の版を確かめる）。添付は `safe-kill-<target>.tar.gz`（x86_64-unknown-linux-gnu / aarch64-apple-darwin / x86_64-apple-darwin）と `SHA256SUMS`。
+YY.M.COUNTER 形式（例: 26.1.105。採番は JST）。リリースは GitHub Actions の workflow_dispatch で実行（Actions → Release → Run workflow。まず dry_run で次の版を確かめる）。添付は `safe-kill-<版>-<target>.tar.gz`（x86_64-unknown-linux-gnu / x86_64-unknown-linux-musl / aarch64-apple-darwin）と `SHA256SUMS-<版>.txt`。
 
 ## Testing Notes
 

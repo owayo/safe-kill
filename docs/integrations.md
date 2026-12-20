@@ -30,9 +30,9 @@ Claude Code passes the tool call to the hook as JSON on stdin, so the hook reads
 
 From a clone of this repository, `make install-hooks` prints a one-line version of this hook together with the other setup steps.
 
-### 2. CLAUDE.md Instructions
+### 2. AGENTS.md Instructions
 
-Add to your `CLAUDE.md`:
+Add these rules to the project’s `AGENTS.md` and ask Claude Code to read it before starting work.
 
 ```markdown
 ## Process Management Rules
