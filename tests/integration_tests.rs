@@ -2,6 +2,8 @@
 //!
 //! 実際のプロセスツリー、設定ファイル、シグナル操作を使って公開 API をテストする。
 
+mod common;
+
 use safe_kill::ancestry::AncestryChecker;
 use safe_kill::config::{Config, ProcessList};
 use safe_kill::error::SafeKillError;
@@ -52,20 +54,13 @@ fn unique_sleep_process_name(process_id: u32, sequence: usize) -> String {
 }
 
 fn spawn_unique_sleep() -> (tempfile::TempDir, std::process::Child, String) {
-    use std::process::Command;
-
     let temp = tempfile::tempdir().expect("一時ディレクトリを作成できるべき");
     let id = UNIQUE_SLEEP_COUNTER.fetch_add(1, Ordering::Relaxed);
     let process_name = unique_sleep_process_name(std::process::id(), id);
     let executable = temp.path().join(&process_name);
 
-    // macOS のシステムバイナリは別パスへコピーして実行すると即時終了する環境がある。
-    // symlink 経由なら一意なプロセス名を維持しつつ、元の署名済みバイナリを実行できる。
-    std::os::unix::fs::symlink("/bin/sleep", &executable)
-        .expect("/bin/sleep への symlink を作成できるべき");
-
-    let child = Command::new(&executable)
-        .arg("60")
+    common::link_sleeper(&executable);
+    let child = common::sleeper(&executable)
         .spawn()
         .expect("一意名の sleep プロセスを起動できるべき");
 
@@ -86,24 +81,15 @@ fn spawn_unique_sleep() -> (tempfile::TempDir, std::process::Child, String) {
 fn spawn_unique_sleep_with_orphan_twin() -> (tempfile::TempDir, std::process::Child, String) {
     use std::process::Command;
 
-    let temp = tempfile::tempdir().expect("一時ディレクトリを作成できるべき");
-    let id = UNIQUE_SLEEP_COUNTER.fetch_add(1, Ordering::Relaxed);
-    let process_name = unique_sleep_process_name(std::process::id(), id);
+    let (temp, child, process_name) = spawn_unique_sleep();
     let executable = temp.path().join(&process_name);
+    let twin = common::sleeper(&executable);
 
-    std::os::unix::fs::symlink("/bin/sleep", &executable)
-        .expect("/bin/sleep への symlink を作成できるべき");
-
-    // ancestry 判定で許可される側（テストプロセスの直接の子）
-    let child = Command::new(&executable)
-        .arg("60")
-        .spawn()
-        .expect("一意名の sleep プロセスを起動できるべき");
-
-    // ancestry 判定で拒否される側（親が PID 1 の孤児）
+    // コマンドと引数を個別に渡し、一時ディレクトリ名はシェルに解釈させない。
     let status = Command::new("sh")
-        .arg("-c")
-        .arg(format!("'{}' 60 &", executable.display()))
+        .args(["-c", r#""$@" >/dev/null 2>&1 &"#, "sh"])
+        .arg(twin.get_program())
+        .args(twin.get_args())
         .status()
         .expect("孤児プロセスを起動できるべき");
     assert!(status.success(), "孤児起動用の sh が失敗した");

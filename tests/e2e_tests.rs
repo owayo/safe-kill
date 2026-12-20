@@ -10,6 +10,8 @@
 //! PID だと、引数検証や dry-run の扱いが退行して kill まで進んだときに、たまたまその PID を
 //! 持つ無関係なプロセスへシグナルが届く。
 
+mod common;
+
 use assert_cmd::Command;
 use predicates::prelude::*;
 use safe_kill::process_info::ProcessInfoProvider;
@@ -111,12 +113,12 @@ fn home_with_config(content: &str) -> tempfile::TempDir {
 
 static UNIQUE_SLEEP_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
-/// 一意な名前の `sleep` 子プロセスを起動する
+/// 一意な名前で待機する子プロセスを起動する
 ///
 /// `tests/integration_tests.rs` の `spawn_unique_sleep` と同じ方式。`exec -a` は argv[0] を
-/// 変えるだけでプロセス名（comm）は `sleep` のままなので、`--name` の検索には掛からない。
+/// 変えるだけでプロセス名（comm）は変わらないので、`--name` の検索には掛からない。
 /// comm は exec したパスの basename になるため、一意な名前の symlink 経由で起動する
-/// （macOS のシステムバイナリは別パスへコピーすると即時終了する環境があるので、コピーはしない）。
+/// （テストバイナリを起動する理由は `common::link_sleeper` を参照）。
 /// Linux の comm は 15 バイトで切り詰められるので、名前は 14 バイトに収める。
 /// テストランナーの PID を含めて、並行する別の `cargo test` とも衝突させない。
 ///
@@ -126,13 +128,8 @@ fn spawn_unique_sleep() -> (tempfile::TempDir, std::process::Child, String) {
     let sequence = UNIQUE_SLEEP_COUNTER.fetch_add(1, Ordering::Relaxed);
     let name = format!("se{:08x}{:04x}", std::process::id(), sequence & 0xffff);
     let executable = temp.path().join(&name);
-    std::os::unix::fs::symlink("/bin/sleep", &executable)
-        .expect("/bin/sleep への symlink を作成できるべき");
-
-    let mut child = std::process::Command::new(&executable)
-        .arg("60")
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
+    common::link_sleeper(&executable);
+    let mut child = common::sleeper(&executable)
         .spawn()
         .expect("一意名の sleep プロセスを起動できるべき");
 
