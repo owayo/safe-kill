@@ -49,6 +49,12 @@ Claude Code などのエージェントに、`kill` / `pkill` / `killall` の代
 - **決定的な処理順**: バッチ一致結果と終了可能プロセス一覧を PID 昇順にそろえ、出力を再現しやすくする
 - **正確な失敗報告**: ポリシーチェック通過後の `ProcessNotFound` / `PermissionDenied` をそのまま返す
 
+## 動作環境
+
+配布対象は macOS (Apple Silicon)、Linux (x86_64) です。
+
+ビルドとテストの手順は[開発ガイド](docs/development.ja.md)にあります。
+
 ## インストール
 
 <!-- standard:install:start -->
@@ -62,13 +68,13 @@ cargo install --git https://github.com/owayo/safe-kill --locked
 
 ### GitHub Releases から
 
-[Releases](https://github.com/owayo/safe-kill/releases/latest) から自分の環境のアーカイブを取得して展開し、`safe-kill` を `PATH` の通った場所に置きます。各リリースには、取得したファイルを確かめるための `SHA256SUMS-<版>.txt` も添付しています。
+[Releases](https://github.com/owayo/safe-kill/releases/latest) から自分の環境のアーカイブを取得して展開し、`safe-kill` を `PATH` の通った場所に置きます。各リリースには、取得したファイルを確かめるための `SHA256SUMS-<バージョン>.txt` も添付しています。
 
 | プラットフォーム | ファイル |
 |---|---|
-| Linux (x86_64, GNU) | `safe-kill-<版>-x86_64-unknown-linux-gnu.tar.gz` |
-| Linux (x86_64, musl) | `safe-kill-<版>-x86_64-unknown-linux-musl.tar.gz` |
-| macOS (Apple Silicon) | `safe-kill-<版>-aarch64-apple-darwin.tar.gz` |
+| Linux (x86_64, GNU) | `safe-kill-<バージョン>-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux (x86_64, musl) | `safe-kill-<バージョン>-x86_64-unknown-linux-musl.tar.gz` |
+| macOS (Apple Silicon) | `safe-kill-<バージョン>-aarch64-apple-darwin.tar.gz` |
 
 macOS でブラウザから取得した場合は、実行の前に隔離属性を外します: `xattr -d com.apple.quarantine safe-kill`。
 
@@ -194,36 +200,7 @@ ports = ["1420", "3000-3010", "5173", "8080"]
 
 `.claude/settings.json` に `PreToolUse` フックを追加して `kill` / `pkill` / `killall` を止め、代わりに `safe-kill` を使うよう Claude に伝えます。あわせて `AGENTS.md` にプロセス管理のルールを書いておきます。フックは Claude Code が stdin に JSON で渡すツール呼び出しを読むので、[jq](https://jqlang.org/) が必要です。貼り付けるフックとルール、任意の権限ルールは [docs/integrations.ja.md](docs/integrations.ja.md) にあります。
 
-## 開発
-
-<!-- standard:dev:start -->
-[mise](https://mise.jdx.dev/) が必要です。ツールの版は `mise.toml` で固定しています。
-
-```bash
-make setup   # ツールチェーン (mise) と依存を取得する
-make ci      # CI と同じ検査 (書き換えない)
-```
-
-| コマンド | 説明 |
-|---|---|
-| `make setup` | ツールチェーン (mise) と依存を取得する |
-| `make build` | デバッグ版をビルドする |
-| `make release` | リリース版をビルドする |
-| `make run` | デバッグ版を実行する (引数は ARGS="...") |
-| `make test` | テストを実行する |
-| `make lint` | clippy を警告ゼロで通す |
-| `make fmt` | コードを整形する (書き換える) |
-| `make fmt-check` | 整形済みかを確かめる (書き換えない) |
-| `make check` | 整形と静的検査 (書き換えない) |
-| `make ci` | CI と同じ検査 (書き換えない) |
-| `make install` | リリース版を INSTALL_PATH (既定 /usr/local/bin) に入れる |
-| `make uninstall` | INSTALL_PATH から取り除く |
-| `make clean` | ビルド成果物を消す |
-
-`make` でターゲットの一覧を表示します。リリースは GitHub Actions で行います (**Actions → Release → Run workflow**)。
-<!-- standard:dev:end -->
-
-テストの構成と、一部のテストだけを実行する方法は [docs/development.ja.md](docs/development.ja.md) にあります。
+## セキュリティ
 
 セキュリティ脆弱性を発見した場合は、[GitHub Issues](https://github.com/owayo/safe-kill/issues) で報告してください。
 

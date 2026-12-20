@@ -49,6 +49,12 @@ It takes the place of `kill` / `pkill` / `killall` for agents such as Claude Cod
 - **Deterministic Ordering**: Sort batch matches and killable process lists by PID for reproducible output
 - **Accurate Failure Reporting**: Preserve `ProcessNotFound` / `PermissionDenied` when signal dispatch fails after policy checks
 
+## Requirements
+
+Release binaries are available for macOS (Apple Silicon) and Linux (x86_64).
+
+See the [development guide](docs/development.md) for build and test instructions.
+
 ## Installation
 
 <!-- standard:install:start -->
@@ -195,36 +201,7 @@ User-defined `[denylist]` entries are added to the built-in protection of system
 
 Add a `PreToolUse` hook to `.claude/settings.json` that blocks `kill` / `pkill` / `killall` and tells Claude to use `safe-kill` instead, then add process management rules to your `AGENTS.md`. The hook reads the tool call that Claude Code passes as JSON on stdin, so it needs [jq](https://jqlang.org/). The hook, the rules to paste, and an optional permission rule: [docs/integrations.md](docs/integrations.md)
 
-## Development
-
-<!-- standard:dev:start -->
-Requires [mise](https://mise.jdx.dev/). Tool versions are pinned in `mise.toml`.
-
-```bash
-make setup   # Install the toolchain (mise) and dependencies
-make ci      # Run the same checks as CI (no changes)
-```
-
-| Command | Description |
-|---|---|
-| `make setup` | Install the toolchain (mise) and dependencies |
-| `make build` | Build a debug binary |
-| `make release` | Build a release binary |
-| `make run` | Run the debug binary (arguments via ARGS="...") |
-| `make test` | Run the tests |
-| `make lint` | Run clippy with warnings as errors |
-| `make fmt` | Format the code (rewrites files) |
-| `make fmt-check` | Check the formatting (no changes) |
-| `make check` | Run fmt-check and lint (no changes) |
-| `make ci` | Run the same checks as CI (no changes) |
-| `make install` | Install the release binary to INSTALL_PATH (default /usr/local/bin) |
-| `make uninstall` | Remove the binary from INSTALL_PATH |
-| `make clean` | Remove build artifacts |
-
-Run `make` to list every target. Releases are published from GitHub Actions (**Actions → Release → Run workflow**).
-<!-- standard:dev:end -->
-
-The test suite and how to run part of it: [docs/development.md](docs/development.md)
+## Security
 
 If you discover a security vulnerability, please report it via [GitHub Issues](https://github.com/owayo/safe-kill/issues).
 

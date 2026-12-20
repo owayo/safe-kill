@@ -1,6 +1,35 @@
 # Development
 
-The setup and the standard `make` targets are in the README's [Development](../README.md#development) section. This page covers the test suite.
+[README](../README.md)
+
+## Setup and checks
+
+<!-- standard:dev:start -->
+Requires [mise](https://mise.jdx.dev/). Tool versions are pinned in `mise.toml`.
+
+```bash
+make setup   # Install the toolchain (mise) and dependencies
+make ci      # Run the same checks as CI (no changes)
+```
+
+| Command | Description |
+|---|---|
+| `make setup` | Install the toolchain (mise) and dependencies |
+| `make build` | Build a debug binary |
+| `make release` | Build a release binary |
+| `make run` | Run the debug binary (arguments via ARGS="...") |
+| `make test` | Run the tests |
+| `make lint` | Run clippy with warnings as errors |
+| `make fmt` | Format the code (rewrites files) |
+| `make fmt-check` | Check the formatting (no changes) |
+| `make check` | Run fmt-check and lint (no changes) |
+| `make ci` | Run the same checks as CI (no changes) |
+| `make install` | Install the release binary to INSTALL_PATH (default /usr/local/bin) |
+| `make uninstall` | Remove the binary from INSTALL_PATH |
+| `make clean` | Remove build artifacts |
+
+Run `make` to list every target. Releases are published from GitHub Actions (**Actions → Release → Run workflow**).
+<!-- standard:dev:end -->
 
 ## Running Part of the Tests
 
@@ -24,3 +53,7 @@ Counts are for macOS; the library tests include OS-specific ones, so the numbers
 Tests only signal processes they spawned themselves: `--port` tests use `--dry-run` unless the test owns the listener, termination is checked through the child's exit status rather than by signaling a reaped PID, and fixed PIDs in dry-run tests use the nonexistent `999999999`.
 
 Config initialization also tests refusal when a validated parent directory becomes a symlink to the same inode, and when an existing config file disappears before writing. Permission E2E tests cover both the upper bounds under a permissive `umask` and a stricter `umask` that creates a readable `0400` config without widening its permissions.
+
+## Design decisions
+
+See the [decision log](adr/README.md) for the choice of child process in name-based tests.
